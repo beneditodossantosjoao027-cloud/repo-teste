@@ -4,8 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>site</title>
+    <style>
+        #derrubar {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+        }
+        .palavra {
+            white-space: nowrap;
+        }
+        .letra {
+            display: inline-block;
+            transition: transform 1s cubic-bezier(0.5, 0, 1, 1);
+        }
+    </style>
 </head>
 <body>
+    <button type="button" id="derrubar">Derrubar site</button>
     <h1>testando</h1>
     <form>
   <p>Escolha apenas uma opção:</p>
@@ -21,5 +37,61 @@
   </label>
   <p>Lorem ipsum dolo sit amet consectetur, adipisicing elit. Minus, sit! Necessitatibus quasi fuga, labore repellendus error inventore asperiores enim reiciendis sapiente? Maiores aut harum repellat ducimus impedit suscipit aspernatur dolore.</p>
  </form>
+
+    <script>
+        const botao = document.getElementById('derrubar');
+
+        // Separa cada letra do site em um <span> (menos o botão e o script)
+        const textos = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const no = walker.currentNode;
+            if (no.textContent.trim() && !no.parentElement.closest('button, script')) {
+                textos.push(no);
+            }
+        }
+
+        textos.forEach(no => {
+            const pedaco = document.createDocumentFragment();
+            no.textContent.split(/(\s+)/).forEach(parte => {
+                if (!parte.trim()) {
+                    pedaco.append(parte);
+                    return;
+                }
+                const palavra = document.createElement('span');
+                palavra.className = 'palavra';
+                for (const caractere of parte) {
+                    const letra = document.createElement('span');
+                    letra.className = 'letra';
+                    letra.textContent = caractere;
+                    palavra.append(letra);
+                }
+                pedaco.append(palavra);
+            });
+            no.replaceWith(pedaco);
+        });
+
+        const letras = document.querySelectorAll('.letra');
+        let caido = false;
+
+        botao.addEventListener('click', () => {
+            caido = !caido;
+            botao.textContent = caido ? 'Levantar site' : 'Derrubar site';
+
+            // Parte de baixo da janela
+            const fundo = document.documentElement.clientHeight;
+
+            letras.forEach(letra => {
+                if (!caido) {
+                    letra.style.transform = '';
+                    return;
+                }
+                const distancia = Math.max(0, fundo - letra.getBoundingClientRect().bottom - Math.random() * 20);
+                const giro = Math.random() * 120 - 60;
+                letra.style.transitionDelay = Math.random() * 0.5 + 's';
+                letra.style.transform = `translateY(${distancia}px) rotate(${giro}deg)`;
+            });
+        });
+    </script>
 </body>
 </html>
